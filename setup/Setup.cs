@@ -25,12 +25,15 @@ static class Setup
                 s.CopyTo(ms);
                 exe = ms.ToArray();
             }
-            Installer.Install(exe);
+            string problems = Installer.Install(exe);
             Process.Start(Installer.ExePath);
+            if (problems != null)
+                MessageBox.Show("تم تثبيت حوّلني ويشتغل، بس ما قدرت أسوي الاختصار:\n" + problems + "\nتقدر تفتحه من قائمة ابدأ أو تسوي اختصار بنفسك.",
+                    Installer.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, Rtl);
         }
         catch (Exception ex)
         {
-            MessageBox.Show("ما قدرت أثبّت حوّلني:\n" + ex.Message, Installer.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, Rtl);
+            MessageBox.Show("ما قدرت أثبّت حوّلني:\n" + ex.GetBaseException().Message, Installer.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, Rtl);
             return 2;
         }
         return 0;

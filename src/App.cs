@@ -301,10 +301,14 @@ class TrayApp : Form
     // Install this copy (same as Setup.exe does), then hand over to the installed copy.
     public void Install()
     {
-        try { Installer.Install(File.ReadAllBytes(Application.ExecutablePath)); }
+        try
+        {
+            string problems = Installer.Install(File.ReadAllBytes(Application.ExecutablePath));
+            if (problems != null) MessageBox.Show("تم التثبيت، بس ما قدرت أسوي الاختصار:\n" + problems, Installer.AppName);
+        }
         catch (Exception ex)
         {
-            MessageBox.Show("ما قدرت أثبّت البرنامج:\n" + ex.Message, Installer.AppName);
+            MessageBox.Show("ما قدرت أثبّت البرنامج:\n" + ex.GetBaseException().Message, Installer.AppName);
             return;
         }
         Process.Start(Installer.ExePath, "/installed");

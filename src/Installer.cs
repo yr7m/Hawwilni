@@ -1,7 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
@@ -18,27 +19,32 @@ public static class Installer
     static string StartMenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk"); } }
     static string DesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk"); } }
 
-    public static void Install(byte[] exe)
+    // Returns what could not be done (shortcuts), or null when everything worked.
+    public static string Install(byte[] exe)
     {
         StopRunningCopies();
         Directory.CreateDirectory(Dir);
         File.WriteAllBytes(ExePath, exe);
 
-        CreateShortcut(StartMenuLink);
-        CreateShortcut(DesktopLink);
         SetStartup(true, ExePath);
+        string problems = null;
+        // A shortcut is a convenience: a blocked Desktop (antivirus folder protection) must not stop the install.
+        foreach (var lnk in new[] { DesktopLink, StartMenuLink })
+            try { CreateShortcut(lnk, ExePath, Dir); }
+            catch (Exception ex) { problems += Path.GetFileName(Path.GetDirectoryName(lnk)) + ": " + ex.GetBaseException().Message + "\n"; }
 
         using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
             k.SetValue("DisplayName", AppName);
             k.SetValue("DisplayIcon", ExePath);
-            k.SetValue("DisplayVersion", "1.0");
+            k.SetValue("DisplayVersion", "1.1");
             k.SetValue("InstallLocation", Dir);
             k.SetValue("UninstallString", "\"" + ExePath + "\" /uninstall");
             k.SetValue("EstimatedSize", exe.Length / 1024, RegistryValueKind.DWord);
             k.SetValue("NoModify", 1, RegistryValueKind.DWord);
             k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
         }
+        return problems;
     }
 
     public static void Uninstall()
@@ -87,15 +93,40 @@ public static class Installer
         }
     }
 
-    static void CreateShortcut(string lnkPath)
+    // Through the shell's own IShellLink, not WScript.Shell: antivirus and company policies often turn
+    // Windows Script Host off, which made Setup fail on some machines.
+    public static void CreateShortcut(string lnkPath, string target, string workDir)
     {
-        Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-        object shell = Activator.CreateInstance(shellType);
-        object lnk = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
-        Type t = lnk.GetType();
-        t.InvokeMember("TargetPath", BindingFlags.SetProperty, null, lnk, new object[] { ExePath });
-        t.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, lnk, new object[] { Dir });
-        t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, lnk, new object[] { ExePath + ",0" });
-        t.InvokeMember("Save", BindingFlags.InvokeMethod, null, lnk, null);
+        Directory.CreateDirectory(Path.GetDirectoryName(lnkPath)); // a redirected Desktop (OneDrive) may not exist yet
+        var link = (IShellLinkW)new ShellLink();
+        link.SetPath(target);
+        link.SetWorkingDirectory(workDir);
+        link.SetIconLocation(target, 0);
+        ((IPersistFile)link).Save(lnkPath, true);
+    }
+
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+    interface IShellLinkW
+    {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int cch, IntPtr findData, int flags);
+        void GetIDList(out IntPtr pidl);
+        void SetIDList(IntPtr pidl);
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder name, int cch);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder dir, int cch);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string dir);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int cch);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+        void GetHotkey(out short hotkey);
+        void SetHotkey(short hotkey);
+        void GetShowCmd(out int showCmd);
+        void SetShowCmd(int showCmd);
+        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int cch, out int index);
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, int reserved);
+        void Resolve(IntPtr hwnd, int flags);
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
     }
 }
