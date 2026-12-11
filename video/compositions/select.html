@@ -1,0 +1,41 @@
+<template>
+  <style>
+    @font-face { font-family: "Ruqaa"; src: url("assets/fonts/ArefRuqaa-Regular.ttf"); }
+    @font-face { font-family: "Body"; src: local("Segoe UI"); }
+    #root { position: absolute; inset: 0; font-family: "Body", sans-serif; color: #ececec; }
+    .cap { position: absolute; left: 0; right: 0; top: 250px; text-align: center; font-size: 64px; font-weight: 600; direction: rtl; opacity: 0; }
+    .field { position: absolute; left: 410px; top: 430px; width: 1100px; height: 190px; background: #1e1e1e; border: 2px solid #3d3d3d; border-radius: 22px; opacity: 0; }
+    .txt { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 92px; opacity: 0; }
+    .badge { position: absolute; left: 26px; top: 26px; width: 74px; height: 50px; border-radius: 10px; background: #3a3a3a; color: #bdbdbd; font: 700 28px "Body", sans-serif; display: flex; align-items: center; justify-content: center; }
+    .badge.b2 { background: #4f7a5e; color: #fff; opacity: 0; }
+    .keys { position: absolute; left: 0; right: 0; top: 700px; display: flex; justify-content: center; gap: 26px; direction: ltr; opacity: 0; }
+    .key { min-width: 120px; height: 96px; padding: 0 30px; border-radius: 16px; background: #3b3b3b; border-bottom: 7px solid #1c1c1c; display: flex; align-items: center; justify-content: center; font: 600 40px "Body", sans-serif; color: #f0f0f0; }
+    .plus { display: flex; align-items: center; font: 400 44px "Body", sans-serif; color: #888; }
+    #select-ar { opacity: 1; direction: rtl; }
+    #select-hl { position: absolute; left: 270px; top: 40px; width: 560px; height: 110px; background: #2f5f9e; border-radius: 10px; transform-origin: right center; }
+    #select-en { direction: ltr; }
+  </style>
+  <div id="root" data-composition-id="select" data-width="1920" data-height="1080">
+    <div id="select-cap1" class="cap clip" data-start="0" data-duration="4" data-track-index="0">حدد أي كلام واضغط الاختصار</div>
+    <div id="select-field" class="field clip" data-start="0" data-duration="4" data-track-index="1">
+      <div id="select-hl"></div>
+      <div id="select-ar" class="txt">اثممخ صخقمي</div>
+      <div id="select-en" class="txt">hello world</div>
+    </div>
+    <div id="select-keys" class="keys clip" data-start="0" data-duration="4" data-track-index="2"><div class="key">Ctrl</div><div class="plus">+</div><div class="key">Shift</div><div class="plus">+</div><div class="key">Z</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#select-field", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0);
+    tl.fromTo("#select-cap1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.1);
+    tl.fromTo("#select-hl", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0.6);
+    tl.fromTo("#select-keys", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 1.2);
+    tl.fromTo("#select-keys .key", { y: 0, borderBottomWidth: 7 }, { y: 6, borderBottomWidth: 1, duration: 0.1, yoyo: true, repeat: 1, ease: "power1.inOut" }, 1.6);
+    tl.to("#select-ar", { opacity: 0, filter: "blur(10px)", duration: 0.3, ease: "power2.in" }, 1.85);
+    tl.to("#select-hl", { opacity: 0, duration: 0.3 }, 1.85);
+    tl.fromTo("#select-en", { opacity: 0, filter: "blur(10px)", scale: 0.9 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.45, ease: "power3.out" }, 2.05);
+    tl.to("#select-keys", { opacity: 0, duration: 0.3 }, 2.7);
+    tl.to(["#select-field", "#select-cap1"], { opacity: 0, y: -20, duration: 0.35, ease: "power2.in" }, 3.55);
+    window.__timelines["select"] = tl;
+  </script>
+</template>

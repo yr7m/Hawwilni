@@ -1,0 +1,10 @@
+bin/
+dist/
+حوّلني - التثبيت/
+video/node_modules/
+video/.hyperframes/
+video/renders/
+mac/build/
+video/.thumbnails/
+video/CLAUDE.md
+video/AGENTS.md

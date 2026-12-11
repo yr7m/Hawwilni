@@ -1,0 +1,22 @@
+<template>
+  <style>
+    @font-face { font-family: "Ruqaa"; src: url("assets/fonts/ArefRuqaa-Regular.ttf"); }
+    @font-face { font-family: "Body"; src: local("Segoe UI"); }
+    #root { position: absolute; inset: 0; }
+    #outro-title { position: absolute; left: 0; right: 0; top: 280px; text-align: center; font-family: "Ruqaa"; font-size: 220px; color: #ededed; line-height: 1.2; }
+    #outro-os { position: absolute; left: 0; right: 0; top: 640px; text-align: center; direction: rtl; font-family: "Body"; font-size: 50px; color: #a8a8a8; }
+    #outro-sig { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-family: "Ruqaa"; font-size: 46px; color: #7a7a7a; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <div id="outro-title" class="clip" data-start="0" data-duration="2.5" data-track-index="0">حوّلني</div>
+    <div id="outro-os" class="clip" data-start="0" data-duration="2.5" data-track-index="1">ويندوز  •  ماك</div>
+    <div id="outro-sig" class="clip" data-start="0" data-duration="2.5" data-track-index="2">صنع من قبل عوبد</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#outro-title", { opacity: 0, scale: 0.92, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 0);
+    tl.fromTo("#outro-os", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, 0.2);
+    tl.fromTo("#outro-sig", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>
