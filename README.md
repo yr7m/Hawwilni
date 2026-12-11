@@ -46,6 +46,10 @@
 
 الخط: [Aref Ruqaa](https://fonts.google.com/specimen/Aref+Ruqaa) (رخصة OFL، في `assets/OFL.txt`).
 
+## مشكلة أو اقتراح
+
+افتح [Issue](../../issues) واكتب وش صار معك، ونوع جهازك.
+
 صنع من قبل عوبد
 
 </div>
